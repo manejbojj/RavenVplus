@@ -1,0 +1,12 @@
+[
+    {
+      "modid": "keystrokes",
+      "name": "RavenV+",
+      "description": "A vibecoded passion project: a privacy-first Minecraft 1.8.9 Forge utility client with a Rise-inspired click GUI.",
+      "version": "${version}",
+      "mcversion": "${mcversion}",
+      "logoFile": "/assets/keystrokesmod/textures/gui/ravenv_logo_modlist.png",
+      "authorList": ["RavenV+"],
+      "credits": "RavenV+"
+    }
+]

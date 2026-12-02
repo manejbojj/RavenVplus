@@ -1,0 +1,371 @@
+RavenV+ SOURCE CODE GUIDE
+=========================
+
+Purpose
+-------
+This is a map of the RavenV+ source tree for a reader who is new to Java and
+Minecraft Forge. It explains where the source is, how the main pieces connect,
+and where to start reading. It is an index and explanation, not a copy of the
+Java source itself. For an AI coding assistant to inspect or edit the actual
+implementation, send the whole raven-bs project folder (or a ZIP of it) as well
+as this guide.
+
+Project location
+----------------
+Current local project folder:
+C:\Users\theod\Downloads\raven-bS-release-16.1\raven-bs
+
+The main editable Java source is under:
+src\main\java\keystrokesmod\
+
+Resource files (fonts, textures, and mod configuration) are under:
+src\main\resources\
+
+Use paths relative to the project folder when sharing the project. The build
+folder contains generated output and is not the authoritative source.
+
+PROJECT AT A GLANCE
+-------------------
+- Minecraft: 1.8.9, Forge 1.8.9.
+- Java source/toolchain target: Java 8 (configured in build.gradle.kts).
+- The README asks for a modern Java runtime to run Gradle; that is separate
+  from the Java 8 language/API target used to compile the mod.
+- Main Forge entry point: src\main\java\keystrokesmod\Raven.java
+- Module base class and registry: module\Module.java and
+  module\ModuleManager.java.
+- Click GUI: clickgui\ClickGui.java and clickgui\components\.
+- Minecraft hooks: mixin\impl\ and src\main\resources\mixins.raven.json.
+- Packaged assets/config: src\main\resources\.
+- There is no src\test directory in this checkout.
+
+HOW THE PARTS WORK TOGETHER
+---------------------------
+1. Forge discovers the mod through the @Mod annotation on Raven.java. Its
+   initialization method creates/registers shared managers and event listeners,
+   registers all built-in modules through ModuleManager, then creates services
+   such as the ClickGui, profile manager, and script manager.
+2. ModuleManager constructs the concrete modules and stores them in shared
+   collections/lookups. A concrete module extends Module, declares its name and
+   category in its constructor, and normally registers its user-facing Settings.
+3. Module contains shared state and behavior such as enabled state, keybind,
+   category, settings, and enable/disable lifecycle methods. Modules can
+   override callbacks such as onEnable, onDisable, onUpdate, or event handlers.
+   Forge's event bus delivers events to registered listeners; enabled modules
+   generally register while enabled and unregister when disabled.
+4. The mixins modify or wrap selected Minecraft 1.8.9 methods. They provide
+   access to otherwise private Minecraft members and/or post custom events at
+   useful moments. Custom event classes live in event\; event-aware modules,
+   helpers, and managers respond to them. mixins.raven.json is the list that
+   tells the Mixin loader which hook classes to apply.
+5. Settings describe configurable values (sliders, text, lists, colors,
+   buttons, etc.). ClickGui renders module rows and chooses a matching visual
+   control for each setting. In this way, the module defines behavior and
+   available options; the GUI displays and edits those options.
+6. Profiles save/load configuration. Commands, keybinds, and the GUI are
+   different ways to interact with modules; they use the shared managers rather
+   than creating separate copies of the modules.
+7. Utility/helper classes provide shared rendering, game-state, packet,
+   rotation, search, profile, and other functionality used by modules.
+
+Beginner Java terms used here:
+- A class is a blueprint; an object is one created instance of that class.
+- `extends Module` means a module inherits the common fields and lifecycle from
+  Module, then adds its own behavior.
+- A constructor (the method with the class name) initializes an object.
+- An enum is a fixed set of choices; module categories use an enum.
+- An event is a message that interested listeners can react to. An annotation
+  such as @SubscribeEvent marks a Forge event-handler method.
+- A setting is a Java object holding a configurable value and its limits/type.
+
+RECOMMENDED READING ORDER
+-------------------------
+1. Raven.java — Forge entry point and initialization sequence.
+2. Module.java — shared module state, toggling, keybinds, settings, lifecycle.
+3. ModuleManager.java — module construction, registration, and lookup.
+4. One small client module, for example module\impl\client\Gui.java, to see
+   how a module constructor and settings are declared.
+5. module\setting\Setting.java and a simple implementation such as
+   module\setting\impl\SliderSetting.java.
+6. clickgui\ClickGui.java, then components\impl\CategoryComponent.java and
+   ModuleComponent.java to follow how the interface lays out and edits modules.
+7. event\GameTickEvent.java and mixin\impl\client\MixinMinecraft.java to see
+   the relationship between a Minecraft hook and the event/listener system.
+8. build.gradle.kts and src\main\resources\mixins.raven.json for build/runtime
+   configuration.
+
+SOURCE FILE INVENTORY
+---------------------
+The following paths are relative to src\main\java\keystrokesmod\ unless a
+different root is stated. The current source scan found 425 Java files.
+
+ROOT
+----
+Raven.java
+
+clickgui\
+---------
+ClickGui.java
+animation\ScrollOffsetAnimation.java
+components\Component.java, FocusableTextComponent.java
+components\impl\AbstractItemSearchComponent.java, AbstractSearchListComponent.java,
+  AbstractTextInputComponent.java, BindComponent.java, BlockSearchComponent.java,
+  ButtonComponent.java, CategoryComponent.java, ClickGuiTextField.java,
+  ColorComponent.java, DescriptionComponent.java, GroupComponent.java,
+  InventoryItemSearchComponent.java, ItemSearchComponent.java, ModuleComponent.java,
+  PlayerListComponent.java, PotionSearchComponent.java, SliderComponent.java,
+  StringListComponent.java, TextFieldComponent.java
+
+command\
+--------
+Command.java, CommandInput.java, CommandManager.java
+impl\Bind.java, Binds.java, Cname.java, Debug.java, Enemy.java, Friend.java,
+  Help.java, HideAll.java, Name.java, Ping.java, Prefix.java, Profiles.java,
+  ShowAll.java, Toggle.java, Track.java, Unbind.java
+
+event\
+------
+AntiCheatFlagEvent.java, AttackEvent.java, ClickMouseEvent.java,
+ClientLookEvent.java, ClientRotationEvent.java, CollisionEvent.java,
+DispatchPacketEvent.java, GameTickEvent.java, GuiUpdateEvent.java, JumpEvent.java,
+KeyPressEvent.java, NoEventPacketEvent.java, PlayerMoveEvent.java,
+PostMotionEvent.java, PostMouseSelectionEvent.java, PostPlayerInputEvent.java,
+PostProfileLoadEvent.java, PostSetSliderEvent.java, PostUpdateEvent.java,
+PreAttackEvent.java, PreEntityVelocityEvent.java, PreExplosionPacketEvent.java,
+PreInputEvent.java, PreMotionEvent.java, PrePlayerInputEvent.java,
+PrePlayerInteractEvent.java, PrePlayerMovementInputEvent.java,
+PreSlotScrollEvent.java, PreUpdateEvent.java, ReceivePacketEvent.java,
+RightClickDelayTickEvent.java, RightClickMouseEvent.java, RunGameLoopEvent.java,
+SendPacketEvent.java, SlotUpdateEvent.java, StepHeightEvent.java, StrafeEvent.java,
+UseItemEvent.java
+
+helper\
+-------
+DebugHelper.java, MouseHelper.java, PingHelper.java, RotationHelper.java
+
+keystroke\
+----------
+KeyStroke.java, KeyStrokeCommand.java, KeyStrokeConfigGui.java,
+KeyStrokeKeyRenderer.java, KeyStrokeMouse.java, KeyStrokeRenderer.java
+
+lag\
+---
+api\EnumLagDirection.java, LagRequest.java
+handler\AbstractFastTrackProvider.java, UnifiedLagHandler.java
+queue\BiTrackLagNodeQueue.java
+queue\node\api\AbstractLagNode.java
+queue\node\impl\AddRequestLagNode.java, PacketLagNode.java
+timeout\AbstractTimeout.java, ModuleBackedTimeout.java
+
+mixin\
+------
+impl\accessor\IAccessorEntity.java, IAccessorEntityArrow.java,
+  IAccessorEntityLivingBase.java, IAccessorEntityPlayer.java,
+  IAccessorEntityPlayerSP.java, IAccessorEntityRenderer.java,
+  IAccessorGuiIngame.java, IAccessorGuiPlayerTabOverlay.java,
+  IAccessorGuiScreen.java, IAccessorGuiScreenBook.java, IAccessorItemFood.java,
+  IAccessorItemRenderer.java, IAccessorMinecraft.java, IAccessorMouseHelper.java,
+  IAccessorNetworkManager.java, IAccessorPlayerControllerMP.java,
+  IAccessorRenderManager.java, IAccessorS14PacketEntity.java,
+  IAccessorShaderGroup.java
+impl\client\MixinGameSettings.java, MixinItemStack.java, MixinMinecraft.java,
+  MixinMovementInputFromOptions.java, MixinPlayerControllerMP.java
+impl\entity\MixinEntity.java, MixinEntityLivingBase.java, MixinEntityPlayer.java,
+  MixinEntityPlayerSP.java
+impl\network\MixinModList.java, MixinNetHandlerPlayClient.java,
+  MixinNetworkManager.java
+impl\render\MixinActiveRenderInfo.java, MixinCustomSky.java,
+  MixinEntityRenderer.java, MixinFontRenderer.java, MixinGuiChat.java,
+  MixinGuiContainer.java, MixinGuiPlayerTabOverlay.java, MixinGuiScreen.java,
+  MixinItemRenderer.java, MixinLayerCape.java, MixinRenderEntityItem.java,
+  MixinRenderGlobal.java, MixinRenderManager.java, MixinRenderPlayer.java,
+  MixinRendererLivingEntity.java, MixinTileEntityChestRenderer.java,
+  MixinTileEntityEnderChestRenderer.java
+impl\world\MixinBlock.java, MixinWorld.java, MixinWorldInfo.java
+interfaces\IMixinItemRenderer.java, ISaturationRenderer.java
+
+module\
+-------
+CommandRangeProvider.java, DelayStream.java, DoubleClickScheduler.java,
+  DynamicDelay.java, Module.java, ModuleManager.java
+impl\client\ChatCommands.java, CommandLine.java, Gui.java, Relationships.java,
+  Settings.java
+impl\combat\AimAssist.java, AntiKnockback.java, AutoClicker.java, Autoblock.java,
+  ClickAssist.java, Displace.java, HitBox.java, HitSelect.java, JumpReset.java,
+  KillAura.java, KnockbackDelay.java, LagRange.java, Piercing.java, RawInput.java,
+  Reach.java, ReachChance.java, Reduce.java, RodAimbot.java, TPAura.java,
+  Velocity.java, WTap.java
+impl\fun\ExtraBobbing.java, FlameTrail.java, SlyPort.java, Spin.java
+impl\minigames\AutoRequeue.java, AutoWho.java, BedWars.java, BridgeInfo.java,
+  DuelsStats.java, MurderMystery.java, SkyWars.java, SpeedBuilders.java,
+  SumoFences.java, WoolWars.java
+impl\movement\BHop.java, Boost.java, Dolphin.java, Fly.java, InstantStop.java,
+  InvMove.java, KeepSprint.java, LongJump.java, MovementFix.java, NoSlow.java,
+  NullMove.java, Speed.java, Sprint.java, Stasis.java, StopMotion.java,
+  Teleport.java, Timer.java, VClip.java
+impl\other\Anticheat.java, ChatBypass.java, DelayTester.java, FakeChat.java,
+  LatencyAlerts.java, NameHider.java, ViewPackets.java
+impl\player\AntiAFK.java, AntiFireball.java, AutoJump.java, AutoSwap.java,
+  AutoTool.java, BedAura.java, Blink.java, BlockIn.java, BridgeAssist.java,
+  Clutch.java, DelayRemover.java, FakeLag.java, FastMine.java, FastPlace.java,
+  Freecam.java, GhostHand.java, HideWindow.java, InvManager.java, NoFall.java,
+  NoRotate.java, RightClicker.java, SafeWalk.java, WaterBucket.java
+impl\render\AntiDebuff.java, AntiShuffle.java, Arrows.java, BedESP.java,
+  BlockESP.java, BlockOverlay.java, BreakProgress.java, Chams.java, ChestESP.java,
+  DamageTags.java, DamageTint.java, ExtendCamera.java, FallView.java, Freelook.java,
+  Fullbright.java, HUD.java, HitParticles.java, Holdlook.java, Indicators.java,
+  ItemESP.java, ItemPhysics.java, MobESP.java, Nametags.java, NoCameraClip.java,
+  NoHurtCam.java, PlayerESP.java, PotionHUD.java, Radar.java, Saturation.java,
+  TNTTimer.java, TargetHUD.java, Tracers.java, Trajectories.java, Xray.java,
+  Zoom.java
+impl\world\AntiBot.java, Weather.java
+setting\Setting.java
+setting\impl\BlockListSetting.java, ButtonSetting.java, ColorSetting.java,
+  DescriptionSetting.java, GroupSetting.java, InventoryItemListSetting.java,
+  ItemListSetting.java, KeySetting.java, PlayerListSetting.java,
+  PotionListSetting.java, SliderSetting.java, StringListSetting.java, TextSetting.java
+
+script\
+-------
+JavaSourceFromString.java, Manager.java, Script.java, ScriptDefaults.java,
+ScriptDiagnosticListener.java, ScriptEvents.java, ScriptManager.java,
+SecureClassLoader.java
+model\Block.java, Bridge.java, Entity.java, Image.java, ItemStack.java, Json.java,
+  Message.java, MovementInput.java, NetworkPlayer.java, PlayerState.java,
+  Request.java, Response.java, SimulatedPlayer.java, Simulation.java, TileEntity.java,
+  Vec3.java, WebSocket.java
+packet\PacketMappings.java
+packet\clientbound\S02.java, S04.java, S06.java, S08.java, S0B.java, S12.java,
+  S14.java, S23.java, S25.java, S27.java, S29.java, S2A.java, S2F.java, S3A.java,
+  S3E.java, S45.java, S48.java, SPacket.java
+packet\serverbound\C01.java, C02.java, C03.java, C07.java, C08.java, C09.java,
+  C0A.java, C0B.java, C0D.java, C0E.java, C0F.java, C10.java, C13.java, C16.java,
+  CPacket.java, PacketHandler.java
+
+utility\
+--------
+BedFootHighlightMatcher.java, BlockAnimationUtils.java, BlockHighlightMatcher.java,
+BlockHighlightSharedHandler.java, BlockListHighlightMatcher.java,
+BlockSearchIndex.java, BlockUtils.java, CombatTargeting.java, CommandHandler.java,
+CameraShake.java, FireballSimulator.java, FrozenEntitySync.java, IMinecraftInstance.java,
+ItemSearchIndex.java, ItemSortScoring.java, ModuleUtils.java, NetworkUtils.java,
+PacketUtils.java, PacketsHandler.java, PlayerData.java, PlayerRelationsManager.java,
+PlayerSkinCache.java, PotionSearchIndex.java, ProfileUtils.java, ReflectionUtils.java,
+RenderUtils.java, RotationUtils.java, SharedBlockHighlightCache.java, StairsUtils.java,
+TextUtils.java, Theme.java, Timer.java, Utils.java
+color\ColorConstants.java
+font\FontManager.java, GlyphFontRenderer.java, MinecraftFontAdapter.java,
+  RavenFontRenderer.java
+profile\Manager.java, Profile.java, ProfileManager.java, ProfileModule.java
+shader\BlurUtils.java, GlowShader.java, KawaseBloom.java, KawaseBlur.java,
+  OutlineESPShader.java, OutlineShader.java, RoundedUtils.java, ShaderUtils.java
+system\SystemUtils.java
+
+PACKAGED RESOURCES (src\main\resources\)
+------------------------------------------
+mcmod.info
+mixins.raven.json
+assets\minecraft\shaders\vertex.vsh
+assets\keystrokesmod\fonts\Sf-Bold.ttf, Sf-Regular.ttf, Sf-Ui.ttf
+assets\keystrokesmod\textures\capes\anime.png, rvn_aqua.png, rvn_green.png,
+  rvn_purple.png, rvn_red.png, rvn_white.png, rvn_yellow.png
+assets\keystrokesmod\textures\gui\arrow_left.png, close.png, eye.png, eye_off.png,
+  tv_off.png
+
+OTHER IMPORTANT PROJECT FILES
+-----------------------------
+README.md                  Project notes and build guidance.
+build.gradle.kts           Plugins, Minecraft/Forge dependencies, Java target,
+                           resource processing, and JAR/remap tasks.
+settings.gradle.kts        Gradle project and plugin repository settings.
+gradle.properties          Project version and mod identifiers used by Gradle.
+gradle\wrapper\            Gradle wrapper configuration/distribution metadata.
+log4j2.xml                 Logging configuration referenced by the build.
+.vscode\launch.json        VS Code launch configuration.
+
+Build output is normally written under build\; the remapped mod JAR is under
+build\libs\. Do not treat generated build/classes or JAR contents as the source
+to edit when the corresponding file exists under src\main\java or resources.
+
+BUILD NOTES
+-----------
+- The Gradle build uses Minecraft 1.8.9, Forge 1.8.9, MCP stable mappings, Mixin,
+  and Java-WebSocket. The exact dependencies/plugins are in build.gradle.kts.
+- The normal `build` task produces the remapped JAR. A previous build in this
+  workspace succeeded and produced build\libs\RavenV+-16.1.jar.
+- The custom `buildMinecraft` task installs the fresh remapped JAR into the
+  local Minecraft mods folder: `%APPDATA%\.minecraft\mods` on Windows,
+  `~/Library/Application Support/minecraft/mods` on macOS, and
+  `~/.minecraft/mods` on Linux. It removes matching RavenV+ JARs there before
+  copying, so only run it when you want to replace the installed client; use the
+  normal `build` task for a build-only run.
+- This checkout has no test sources under src\test. A successful compile/build
+  is useful validation, but it does not prove that the GUI looks correct in a
+  running Minecraft client.
+
+CURRENT PROJECT-SPECIFIC NOTES
+------------------------------
+- The ClickGUI is in ClickGui.java and its components. Current code includes a
+  red raven brand row, a horizontal strip of category columns, a global module
+  search field, text-based module listing, and reusable setting controls. The
+  search results are represented through CategoryComponent/ModuleComponent
+  instances.
+- The on-screen HUD list in module\impl\render\HUD.java draws a raven watermark
+  above the module rows. The HUD module's Watermark and Watermark side settings
+  control visibility and left/right placement.
+- Reach (Combat) now has its own Chance above lowest toggle and chance slider;
+  both use Reach.sampleChanceReach and the shared Reach.applyReach raycast. The
+  standalone Chance of above lowest reach module (class ReachChance, Combat)
+  remains available and takes precedence when both are enabled. Its minimum and
+  maximum are separate from Reach's settings, and its chance slider controls how
+  often a value above the minimum is rolled. Its HUD label shows the current
+  minimum, for example "Chance of above 3 reach".
+- CameraShake supports Jitter and Vibration modes. Auto Clicker, Right Clicker
+  and Fast Place expose a Camera shake mode setting; Vibration replaces the
+  single fading bump with a short rapid oscillation while still only affecting
+  rendered camera angles.
+- Bridge Assist's Speed mode has a Sneak before place setting (default on).
+  While it is on, isSpeedPlacementContext identifies the Speed-mode placement
+  context and shouldBlockPlacementBeforeSneak suppresses right-click placements
+  at the bridge edge until the player or module is already sneaking. This covers
+  the module's forced clicks plus vanilla/Fast Place/Right Clicker clicks that
+  would otherwise land first; turning the setting off restores the older timing.
+- Delay Tester (Other) samples modules implementing DynamicDelay. A module can
+  expose multiple named streams: Auto Clicker, Anti Fireball and Kill Aura report
+  click delays; Fast Place reports its tick delay; AntiAFK reports its action
+  delay; Bridge Assist reports click spacing, shift hold and sneak-on-jump
+  timings. Right-click its settings card and press Run test; the
+  min/max/average results are printed to client-side chat. It does not perform
+  any actions in the world.
+- The `.toggle` chat command (command\impl\Toggle.java) matches built-in and
+  script module names case-insensitively, using the longest leading module name
+  so spaces in names work. Using the configured command prefix, it is handled
+  even while Chat Commands is disabled, so it cannot leak to the server on a
+  fresh setup. Two optional numbers set the range for a module implementing
+  CommandRangeProvider, currently Reach and Chance of above lowest reach, for
+  example `.toggle Reach 3.0 3.2`; the values are clamped to those modules'
+  sliders and printed back in the reply. The command always toggles; supplied
+  values are applied before the toggle.
+- GUI typography is handled by utility\font\ and bundled TTF files. The font
+  renderers and existing font options are separate from the visual layout.
+- Fullbright.java and Zoom.java are additional render-category modules. Their
+  implementation is in module\impl\render\ and their registration is in
+  ModuleManager.java.
+- A module's displayed settings are registered in its constructor. For a safe
+  first code-reading exercise, compare client\Gui.java with render\Fullbright.java
+  and inspect how each setting is passed to registerSetting. Read before editing;
+  changes to packets, movement/combat behavior, or mixin hooks can have broader
+  effects than a label/color adjustment.
+
+HOW TO ASK AN AI ASSISTANT FOR HELP
+-----------------------------------
+Attach this guide and the complete raven-bs folder/ZIP. Then give the assistant
+a focused request, for example:
+
+"Please explain [specific file/class] in beginner-friendly Java terms. Do not
+change files yet. Trace how it connects to [related class] and point out the
+methods and fields I should read first."
+
+For a code change, name the exact behavior you want, ask for a small change,
+and ask the assistant to explain each file it edits and how to build/verify it.
+This guide is a map; the source files themselves are required for exact code
+analysis.
