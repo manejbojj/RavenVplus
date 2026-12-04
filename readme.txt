@@ -4,6 +4,8 @@ Realistic Raven 16.1 - Feature Notes
 DISCLAIMER!
 
 
+SOURCE CODE IS OUTDATED LOL WORKING ON A PATCH XDDDD
+
 
 
 I am not responsible for how you choose to use, fork or distribute this client. This is a personal passion project I built for fun, please stick to servers where it is allowed (like rewound.cc) or be honest about using this client. I do not condone ruining players games on public servers, so be respectful with this client. Once you download this client, this client is out of my hands. Peace!
